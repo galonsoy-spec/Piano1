@@ -53,6 +53,17 @@ button:disabled{opacity:.5}
 .w.err,.bk.err{background:#fca5a5}
 .w.heard,.bk.heard{background:#93c5fd}
 .sw{position:relative}
+.sw.nostf:after{display:none}
+.strip{display:flex;gap:6px;padding:8px;align-items:stretch;height:var(--sh);min-height:84px}
+.chip{flex:none;min-width:64px;border-radius:14px;background:#f3f4f6;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;padding:4px 8px;border:2px solid transparent;color:#374151}
+.chip.bar{margin-left:12px;position:relative}
+.chip.bar:before{content:"";position:absolute;left:-9px;top:8%;bottom:8%;width:2px;background:#cbd5e1}
+.chip .f{font-size:12px;color:#9ca3af;font-weight:700;line-height:1;margin-bottom:2px}
+.chip .a{font-size:clamp(28px,7dvh,52px);line-height:1}
+.chip .b{font-size:clamp(14px,3dvh,20px);font-weight:700;margin-top:3px}
+.chip .c{font-size:12px;color:#6b7280;font-weight:600;margin-top:2px}
+.chip.cur{background:#ede9fe;border-color:var(--p);color:var(--p)}
+.chip.done{background:#dcfce7;color:var(--ok)}
 .sw:after{content:"";position:absolute;top:0;bottom:0;left:33.3%;width:2px;background:#c4b5fd;opacity:.8;pointer-events:none}
 .hear{font-size:17px;font-weight:700;color:var(--p);text-align:center;min-height:24px;margin-bottom:4px}
 .note{font-size:13px;color:var(--mut);line-height:1.4}
@@ -110,8 +121,8 @@ details>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--p);pad
 @media (orientation:portrait) and (max-height:700px){
  .playing{--sh:min(24dvh,320px)}
 }
-.tabs{display:flex;gap:6px;margin-bottom:10px}
-.tab{flex:1;background:#ede9fe;color:var(--p);padding:9px 2px;font-size:13px;border-radius:12px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tab{flex:1 1 30%;min-width:0;white-space:nowrap;background:#ede9fe;color:var(--p);padding:9px 2px;font-size:12px;border-radius:12px;overflow:hidden;text-overflow:ellipsis}
 .tab.act{background:var(--p);color:#fff}
 .theory summary{font-size:15px;color:var(--ink);padding:4px 0}
 .theory .tx{font-size:14px;line-height:1.5;margin-top:6px}
@@ -153,11 +164,13 @@ details>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--p);pad
     <button class="tab" data-t="curso">📚 Curso</button>
     <button class="tab" data-t="juegos">🎮 Juegos</button>
     <button class="tab" data-t="canciones">🎵 Canciones</button>
+    <button class="tab" data-t="flamenco">💃 Flamenco</button>
     <button class="tab" data-t="teoria">🎓 Teoría</button>
   </div>
   <div id="t_curso"><button class="big2" id="cont">▶ Continuar</button><div id="list"></div></div>
   <div id="t_juegos" class="hide"></div>
   <div id="t_canciones" class="hide"></div>
+  <div id="t_flamenco" class="hide"></div>
   <div id="t_teoria" class="hide"></div>
 </div>
 
@@ -215,6 +228,7 @@ details>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--p);pad
     <div class="opt">
       <label><input type="checkbox" id="oLab"> Números bajo las notas</label>
       <label><input type="checkbox" id="oHint"> Marcar la tecla</label>
+      <label><input type="checkbox" id="oStf"> Mostrar pentagrama (partitura)</label>
       <label><input type="checkbox" id="oFall"> Cascada de notas (en vez de partitura)</label>
       <label>Sensibilidad del micro <input type="range" id="oSens" min="1" max="15" step="1"></label>
       <label id="bpmL">Velocidad (BPM) <input type="range" id="bpmR" min="30" max="200" step="1"></label>
@@ -313,6 +327,19 @@ const SONGS=[
 SONGS.sort((a,b)=>a.lv-b.lv);
 SONGS.forEach(l=>prep(l));
 
+/* ---------- FLAMENCO: de cero hasta una bulería sencilla (melodía original) ---------- */
+const BUL_A='69:1.5 67:.5 65:1 64:3',BUL_B='64:.5 65:.5 67:.5 65:.5 64:1 65:1 64:2',BUL_C='69:1.5 71:.5 72:1 71:1 69:2',BUL_D='67:1 65:1 64:4';
+const CUENTA12=[64,64,67,64,64,67,64,67,64,67,64,67].map(m=>m+':.5').join(' ');
+const FLAM=[
+ {id:'fl1',kind:'flam',clef:'t',t:'1 · Tu mano en posición Mi',info:'Si nunca has tocado: siéntate recto, brazo relajado y dedos curvados, como si sujetaras una pelota. <b>Mi</b> es la tecla blanca justo a la derecha del grupo de <b>dos</b> teclas negras. Pon el <b>pulgar (1) en Mi</b> y un dedo en cada tecla blanca hasta el <b>meñique (5) en Si</b>. Toca despacio, sin prisa: la app te espera.',s:'64 65 67 69 71 71 69 67 65 64:2',fg:'1 2 3 4 5 5 4 3 2 1'},
+ {id:'fl2',kind:'flam',clef:'t',t:'2 · La escala flamenca (Mi a Mi)',info:'Son las teclas blancas de un <b>Mi</b> al siguiente. Suena "flamenco" porque el primer paso, de Mi a Fa, es muy corto (un semitono). Mira los dedos de arriba: después del 3 pasas el pulgar por debajo para seguir. Hazlo muy despacio al principio.',s:'64 65 67 69 71 72 74 76 76 74 72 71 69 67 65 64:2',fg:'1 2 3 1 2 3 4 5 5 4 3 2 1 3 2 1'},
+ {id:'fl3',kind:'flam',clef:'t',t:'3 · La cadencia andaluza',info:'<b>La - Sol - Fa - Mi</b>, bajando. Es el sonido más flamenco que hay: casi toda bulería, soleá o rumba lo usa. Con la mano en posición Mi, usa los dedos <b>4-3-2-1</b>. Repítela hasta que te salga sin mirar.',s:'69 67 65 64 69 67 65 64 69 67 65 64:2',fg:'4 3 2 1 4 3 2 1 4 3 2 1'},
+ {id:'fl4',kind:'flam',clef:'b',t:'4 · La cadencia con la mano izquierda',info:'La misma cadencia, ahora con la <b>mano izquierda</b>, en la zona grave (clave de Fa). El meñique (5) va en Mi, y el índice (2) en La. En la guitarra, esto es lo que hace la mano que acompaña.',s:'57 55 53 52 57 55 53 52 57 55 53 52:2',fg:'2 3 4 5 2 3 4 5 2 3 4 5'},
+ {id:'fl5',kind:'flam',clef:'t',ts:'12/8',t:'5 · Cuenta de 12: el compás de bulería',info:'La bulería se cuenta en <b>12 tiempos</b>: 1-2-<b>3</b>-4-5-<b>6</b>-7-<b>8</b>-9-<b>10</b>-11-<b>12</b>. Los <b>acentos</b> están en el 3, 6, 8, 10 y 12: ahí tocarás la nota más alta (Sol) y, si quieres, das una palmada. Los números de la letra son la cuenta. Baja el metrónomo a unos 50-60 al principio.',s:CUENTA12+' '+CUENTA12,fg:'1 1 3 1 1 3 1 3 1 3 1 3 1 1 3 1 1 3 1 3 1 3 1 3',ly:'1 2 3 4 5 6 7 8 9 10 11 12 1 2 3 4 5 6 7 8 9 10 11 12'},
+ {id:'fl6',kind:'flam',clef:'t',ts:'12/8',t:'6 · Mi primera bulería (melodía original)',info:'Una melodía sencilla que he compuesto con la escala flamenca y la cadencia andaluza. Cada línea es un compás de 12. Cuenta 1-2-3... en bajo y marca los acentos con el pie o una palmada. Termina siempre en <b>Mi</b>, el "hogar" del flamenco. Despacio y con metrónomo.',s:[BUL_A,BUL_B,BUL_C,BUL_D,BUL_A,BUL_B,BUL_C,BUL_D].join(' ')}
+];
+FLAM.forEach(l=>prep(l));
+
 /* ---------- JUEGOS (notas al azar cada vez) ---------- */
 const WT=[60,62,64,65,67,69,71,72,74,76],WB=[48,50,52,53,55,57,59,60,62,64],WI=[60,62,64,65,67,69,71,72,74,76,77,79];
 function rnd(a){return a[Math.floor(Math.random()*a.length)]}
@@ -355,7 +382,7 @@ const THEORY=[
 ];
 
 const $=id=>document.getElementById(id);
-let store={stars:{},best:{},last:'',streak:0,lab:true,hint:true,sens:10,fall:false,mine:[]};
+let store={stars:{},best:{},last:'',streak:0,lab:true,hint:true,sens:10,fall:false,stf:false,mine:[]};
 try{const s=localStorage.getItem('pf2');if(s)store=Object.assign(store,JSON.parse(s))}catch(e){}
 function save(){try{localStorage.setItem('pf2',JSON.stringify(store))}catch(e){}}
 const today=()=>new Date().toLocaleDateString('sv');
@@ -380,7 +407,7 @@ function card(title,sub,right,onclick){
 function showTab(t){
   curTab=t;
   document.querySelectorAll('.tab').forEach(b=>b.className='tab'+(b.dataset.t===t?' act':''));
-  ['curso','juegos','canciones','teoria'].forEach(x=>$('t_'+x).classList.toggle('hide',x!==t));
+  ['curso','juegos','canciones','flamenco','teoria'].forEach(x=>$('t_'+x).classList.toggle('hide',x!==t));
 }
 function home(){
   stopMic();setMode('tap');metSet(false);demoing=false;document.documentElement.classList.remove('playing');window.scrollTo(0,0);
@@ -419,6 +446,8 @@ function home(){
   const ab=document.createElement('button');ab.className='big2';ab.textContent='➕ Añadir mi canción';ab.onclick=()=>showEditor(null);ts.appendChild(ab);
   const tt=$('t_teoria');tt.innerHTML='<h2>🎓 Teoría en tarjetas</h2><p class="lvl">Pulsa una tarjeta para leerla.</p>';
   THEORY.forEach(x=>{const d=document.createElement('div');d.className='card theory';d.innerHTML='<details><summary><b>'+x.t+'</b></summary><div class="tx">'+x.h+'</div></details>';tt.appendChild(d)});
+  const tf=$('t_flamenco');tf.innerHTML='<h2>💃 Flamenco desde cero</h2><p class="lvl">Ejercicios para empezar y, al final, una bulería sencilla. Todos abiertos: hazlos en orden.</p>';
+  FLAM.forEach(g=>tf.appendChild(card(g.t,g.n.length+' notas'+(g.ts?' · compás '+g.ts:''),stars(store.stars[g.id]||0),()=>open(g))));
   showTab(curTab);
 }
 
@@ -467,7 +496,20 @@ function staffSvg(){
   });
   return s+'</svg>';
 }
+function drawStrip(){
+  const b=$('staffbox');$('sw').classList.add('nostf');
+  let h='<div class="strip">';
+  L.n.forEach((o,i)=>{
+    const q=nn(o.m),w=o.d>=4?116:o.d>=2?92:o.d>=1?70:56;
+    h+='<div class="chip'+(o.bar?' bar':'')+(i<idx?' done':i===idx?' cur':'')+'" style="min-width:'+w+'px">'+(o.f?'<span class="f">dedo '+o.f+'</span>':'')+'<span class="a">'+(q.w+1)+(q.s?'♯':'')+(o.m>=72?'•':'')+'</span><span class="b">'+NAMES[q.w]+(q.s?'♯':'')+'</span>'+(o.l?'<span class="c">'+o.l+'</span>':'')+'</div>';
+  });
+  b.innerHTML=h+'</div>';
+  const c=b.querySelector('.chip.cur')||b.querySelector('.chip:last-child');
+  if(c)b.scrollLeft=Math.max(0,c.offsetLeft-b.clientWidth/3);
+}
 function drawStaff(){
+  if(!store.stf)return drawStrip();
+  $('sw').classList.remove('nostf');
   const b=$('staffbox');b.innerHTML=staffSvg();
   const xs=xsOf(L.n).xs,x=xs[Math.min(idx,xs.length-1)];
   const sv=b.querySelector('svg'),sc=sv?sv.getBoundingClientRect().height/(L.hasLy?192:172):1;
@@ -549,11 +591,11 @@ function applyFall(){
 /* ---------- lección ---------- */
 function open(l){
   if(l.gen){l.s=l.gen();prep(l)}
-  L=l;idx=0;errors=0;t0=0;passErr=0;tS=0;curTab=(l.kind==='game'||l.kind==='speed')?'juegos':l.kind==='song'?'canciones':'curso';$('infoD').open=false;document.documentElement.classList.add('playing');window.scrollTo(0,0);
+  L=l;idx=0;errors=0;t0=0;passErr=0;tS=0;curTab=(l.kind==='game'||l.kind==='speed')?'juegos':l.kind==='song'?'canciones':l.kind==='flam'?'flamenco':'curso';$('infoD').open=false;document.documentElement.classList.add('playing');window.scrollTo(0,0);
   LO=l.clef==='b'?48:60;HI=LO+23;
   $('home').classList.add('hide');$('play').classList.remove('hide');$('res').classList.add('hide');
   $('ttl').textContent=l.t;$('info').innerHTML=l.info;
-  $('oLab').checked=!!store.lab;$('oHint').checked=!!store.hint;$('oFall').checked=!!store.fall;
+  $('oLab').checked=!!store.lab;$('oHint').checked=!!store.hint;$('oFall').checked=!!store.fall;$('oStf').checked=!!store.stf;
   buildKb();buildFall();applyFall();setMode(mode);msg('','');
   $('metro').classList.toggle('lock',l.kind==='speed');$('bpmL').classList.toggle('lockl',l.kind==='speed');
   if(l.kind==='speed'){bpm=l.b0;metSet(true)}
@@ -610,7 +652,7 @@ function finish(){
     store.streak=(store.last===y)?store.streak+1:1;store.last=t;
   }
   save();
-  const lst=L.mine?null:L.kind==='song'?SONGS:(L.kind==='game'||L.kind==='speed')?null:ALL;
+  const lst=L.mine?null:L.kind==='song'?SONGS:L.kind==='flam'?FLAM:(L.kind==='game'||L.kind==='speed')?null:ALL;
   const nx=lst?lst[lst.indexOf(L)+1]:null;
   let extra='Errores: '+errors+(lst&&!nx?' · ¡Has terminado todo!':'');
   if(L.kind==='game'){
@@ -826,6 +868,7 @@ $('back').onclick=()=>{demoing=false;home()};
 $('cont').onclick=()=>open(ALL[nextIdx()]);
 $('oLab').onchange=e=>{store.lab=e.target.checked;save();if(L)drawStaff()};
 $('oHint').onchange=e=>{store.hint=e.target.checked;save();if(L)mark()};
+$('oStf').onchange=e=>{store.stf=e.target.checked;save();if(L&&!store.fall)drawStaff()};
 $('oFall').onchange=e=>{store.fall=e.target.checked;save();applyFall()};
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
 $('oSens').value=store.sens||10;
